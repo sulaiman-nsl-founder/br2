@@ -40,15 +40,15 @@ Use the workspace Python virtual environment's `pyocd.exe` (`E:\note-taker-tools
 
 ## External Hardware Wiring
 
-- **External Status LED (`ext-led0`)**: `D0` (`P1.04`) → LED anode → current-limiting resistor (220–330 Ω) → `GND` (mirrors onboard `led0`).
-- **External Record/Pause Button (`ext-btn0`)**: `D1` (`P1.05`) → pushbutton → `GND` (uses internal pull-up, 50 ms debounce).
-  - Pressing `D1` toggles **recording/streaming ON ↔ PAUSED** (starts ON at boot so existing pairing/streaming works immediately).
+- **External Status LED (`ext-led0`)**: `D1` (`P1.05`) → LED anode → current-limiting resistor (220–330 Ω) → `GND` (mirrors onboard `led0`).
+- **External Record/Pause Button (`ext-btn0`)**: `D0` (`P1.04`) → pushbutton → `GND` (uses internal pull-up, 50 ms debounce).
+  - Pressing `D0` toggles **recording/streaming ON ↔ PAUSED** (starts ON at boot so existing pairing/streaming works immediately).
 
-## Status LED Legend (`led0` + external `D0`)
+## Status LED Legend (`led0` + external `D1`)
 
 | LED Pattern | State | Description |
 |---|---|---|
 | **Slow blink** (100 ms ON, 900 ms OFF) | Advertising | BLE advertising active, waiting for Omi app connection |
 | **Solid ON** | Connected Idle | Connected to host, Audio Data CCC notifications not yet subscribed |
 | **Fast pulse** (50 ms ON, 200 ms OFF) | Streaming | Connected, subscribed, and actively streaming Opus audio frames |
-| **Double blink** (80 ON / 120 OFF / 80 ON / 720 OFF) | Paused | Recording/streaming paused via external button on `D1` |
+| **Double blink** (80 ON / 120 OFF / 80 ON / 720 OFF) | Paused | Recording/streaming paused via external button on `D0` |

@@ -31,7 +31,7 @@ static void on_button_press(void)
 {
 	bool next_enabled = (atomic_get(&recording_enabled) == 0);
 	atomic_set(&recording_enabled, next_enabled ? 1 : 0);
-	LOG_INF("Recording %s via external button (D1)", next_enabled ? "RESUMED" : "PAUSED");
+	LOG_INF("Recording %s via external button (D0)", next_enabled ? "RESUMED" : "PAUSED");
 	refresh_led_status();
 }
 
@@ -65,7 +65,7 @@ int main(void)
 {
 	int err;
 
-	LOG_INF("Omi XIAO nRF54L15 Sense Phase 0 starting (LED=D0, Button=D1)");
+	LOG_INF("Omi XIAO nRF54L15 Sense Phase 0 starting (LED=D1, Button=D0)");
 
 	err = led_status_init();
 	if (err < 0) {

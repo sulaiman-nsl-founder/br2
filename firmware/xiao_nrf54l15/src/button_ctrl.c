@@ -27,7 +27,7 @@ static void debounce_work_handler(struct k_work *work)
 		return;
 	}
 
-	LOG_INF("External button press confirmed on D1 (P1.%02u)", ext_btn0.pin);
+	LOG_INF("External button press confirmed on D0 (P1.%02u)", ext_btn0.pin);
 	if (press_callback != NULL) {
 		press_callback();
 	}
@@ -49,29 +49,29 @@ int button_ctrl_init(button_press_cb_t on_press)
 	press_callback = on_press;
 
 	if (!gpio_is_ready_dt(&ext_btn0)) {
-		LOG_ERR("ext-btn0 (D1) GPIO device is not ready");
+		LOG_ERR("ext-btn0 (D0) GPIO device is not ready");
 		return -ENODEV;
 	}
 
 	err = gpio_pin_configure_dt(&ext_btn0, GPIO_INPUT);
 	if (err < 0) {
-		LOG_ERR("ext-btn0 (D1) gpio_pin_configure_dt failed (err %d)", err);
+		LOG_ERR("ext-btn0 (D0) gpio_pin_configure_dt failed (err %d)", err);
 		return err;
 	}
 
 	err = gpio_pin_interrupt_configure_dt(&ext_btn0, GPIO_INT_EDGE_TO_ACTIVE);
 	if (err < 0) {
-		LOG_ERR("ext-btn0 (D1) interrupt configure failed (err %d)", err);
+		LOG_ERR("ext-btn0 (D0) interrupt configure failed (err %d)", err);
 		return err;
 	}
 
 	gpio_init_callback(&btn_cb_data, button_isr, BIT(ext_btn0.pin));
 	err = gpio_add_callback(ext_btn0.port, &btn_cb_data);
 	if (err < 0) {
-		LOG_ERR("ext-btn0 (D1) gpio_add_callback failed (err %d)", err);
+		LOG_ERR("ext-btn0 (D0) gpio_add_callback failed (err %d)", err);
 		return err;
 	}
 
-	LOG_INF("External button initialized on D1 (P1.%02u, active-low pull-up)", ext_btn0.pin);
+	LOG_INF("External button initialized on D0 (P1.%02u, active-low pull-up)", ext_btn0.pin);
 	return 0;
 }

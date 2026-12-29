@@ -1,27 +1,27 @@
 / {
 	aliases {
 		dmic0 = &pdm20;
-		ext-led0 = &ext_led_d0;
-		ext-btn0 = &ext_btn_d1;
+		ext-led0 = &ext_led_d1;
+		ext-btn0 = &ext_btn_d0;
 	};
 
 	ext_leds {
 		compatible = "gpio-leds";
 
-		ext_led_d0: ext_led_0 {
-			/* XIAO nRF54L15 D0 = P1.04 (active-high to GND via current-limiting resistor) */
-			gpios = <&gpio1 4 GPIO_ACTIVE_HIGH>;
-			label = "External Status LED (D0)";
+		ext_led_d1: ext_led_0 {
+			/* XIAO nRF54L15 D1 = P1.05 (active-high to GND via current-limiting resistor) */
+			gpios = <&gpio1 5 GPIO_ACTIVE_HIGH>;
+			label = "External Status LED (D1)";
 		};
 	};
 
 	ext_buttons {
 		compatible = "gpio-keys";
 
-		ext_btn_d1: ext_btn_0 {
-			/* XIAO nRF54L15 D1 = P1.05 (active-low pushbutton to GND, internal pull-up) */
-			gpios = <&gpio1 5 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-			label = "External Record Button (D1)";
+		ext_btn_d0: ext_btn_0 {
+			/* XIAO nRF54L15 D0 = P1.04 (active-low pushbutton to GND, internal pull-up) */
+			gpios = <&gpio1 4 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "External Record Button (D0)";
 		};
 	};
 };

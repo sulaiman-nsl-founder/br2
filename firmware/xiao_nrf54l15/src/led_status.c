@@ -14,7 +14,7 @@ LOG_MODULE_REGISTER(led_status, CONFIG_LOG_DEFAULT_LEVEL);
 #define LED_ADV_OFF_MS 900
 #define LED_STREAM_ON_MS 50
 #define LED_STREAM_OFF_MS 200
-/* Double-blink pattern while paused by external button on D1 */
+/* Double-blink pattern while paused by external button on D0 */
 #define LED_PAUSE_ON1_MS 80
 #define LED_PAUSE_OFF1_MS 120
 #define LED_PAUSE_ON2_MS 80
@@ -111,16 +111,16 @@ int led_status_init(void)
 	}
 
 	if (!gpio_is_ready_dt(&ext_led0)) {
-		LOG_WRN("ext-led0 (D0) GPIO device is not ready; continuing with onboard led0");
+		LOG_WRN("ext-led0 (D1) GPIO device is not ready; continuing with onboard led0");
 		ext_led_ready = false;
 	} else {
 		err = gpio_pin_configure_dt(&ext_led0, GPIO_OUTPUT_INACTIVE);
 		if (err < 0) {
-			LOG_ERR("ext-led0 (D0) gpio_pin_configure_dt failed (err %d)", err);
+			LOG_ERR("ext-led0 (D1) gpio_pin_configure_dt failed (err %d)", err);
 			return err;
 		}
 		ext_led_ready = true;
-		LOG_INF("External LED initialized on D0 (P1.%02u)", ext_led0.pin);
+		LOG_INF("External LED initialized on D1 (P1.%02u)", ext_led0.pin);
 	}
 
 	k_spinlock_key_t key = k_spin_lock(&led_lock);
