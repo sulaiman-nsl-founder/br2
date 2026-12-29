@@ -137,6 +137,6 @@ void led_status_flash(void)
 
 	k_spinlock_key_t key = k_spin_lock(&led_lock);
 	flash_pending = true;
-	k_spinlock_unlock(&led_lock, key);
+	k_spin_unlock(&led_lock, key);
 	k_work_reschedule(&led_work, K_NO_WAIT);
 }
