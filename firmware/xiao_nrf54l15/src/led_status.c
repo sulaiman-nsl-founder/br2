@@ -13,6 +13,7 @@ LOG_MODULE_REGISTER(led_status, CONFIG_LOG_DEFAULT_LEVEL);
 /* Crisp blink ONLY while actively recording/streaming; OFF when advertising, idle, or paused. */
 #define LED_STREAM_ON_MS 150
 #define LED_STREAM_OFF_MS 350
+#define LED_FLASH_ON_MS 120
 
 BUILD_ASSERT(DT_NODE_HAS_STATUS(DT_ALIAS(led0), okay), "led0 devicetree alias is missing or disabled");
 BUILD_ASSERT(DT_NODE_HAS_STATUS(DT_ALIAS(ext_led0), okay), "ext-led0 devicetree alias is missing or disabled");
@@ -24,6 +25,7 @@ static bool ext_led_ready;
 static struct k_spinlock led_lock;
 static enum led_status_mode current_mode = LED_STATUS_ADVERTISING;
 static bool led_on;
+static bool flash_pending;
 static atomic_t initialized = ATOMIC_INIT(0);
 
 static void led_work_handler(struct k_work *work);
@@ -48,7 +50,12 @@ static void led_work_handler(struct k_work *work)
 
 	k_spinlock_key_t key = k_spin_lock(&led_lock);
 	mode = current_mode;
-	if (mode == LED_STATUS_STREAMING) {
+	if (flash_pending) {
+		flash_pending = false;
+		led_on = true;
+		next_on = true;
+		next_delay_ms = LED_FLASH_ON_MS;
+	} else if (mode == LED_STATUS_STREAMING) {
 		led_on = !led_on;
 		next_on = led_on;
 		next_delay_ms = next_on ? LED_STREAM_ON_MS : LED_STREAM_OFF_MS;
@@ -120,4 +127,16 @@ void led_status_set(enum led_status_mode mode)
 	if (changed || mode != LED_STATUS_STREAMING) {
 		k_work_reschedule(&led_work, K_NO_WAIT);
 	}
+}
+
+void led_status_flash(void)
+{
+	if (atomic_get(&initialized) == 0) {
+		return;
+	}
+
+	k_spinlock_key_t key = k_spin_lock(&led_lock);
+	flash_pending = true;
+	k_spinlock_unlock(&led_lock, key);
+	k_work_reschedule(&led_work, K_NO_WAIT);
 }

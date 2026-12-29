@@ -41,12 +41,13 @@ Use the workspace Python virtual environment's `pyocd.exe` (`E:\note-taker-tools
 ## External Hardware Wiring
 
 - **External Status LED (`ext-led0`)**: `D1` (`P1.05`) → LED anode → current-limiting resistor (220–330 Ω) → `GND` (mirrors onboard `led0`).
-- **External Record/Pause Button (`ext-btn0`)**: `D0` (`P1.04`) → pushbutton → `GND` (uses internal pull-up, 50 ms debounce).
-  - Pressing `D0` toggles **recording/streaming ON ↔ PAUSED** (starts ON at boot so existing pairing/streaming works immediately).
+- **External Record/Wake Button (`ext-btn0`)**: `D0` (`P1.04`) → pushbutton → `GND` (internal pull-up, 20 ms polled / 40 ms debounce).
+  - **When disconnected / sleeping**: auto-sleeps (stops BLE advertising) after 60 s idle. Press `D0` to **wake up immediately**, restart BLE advertising, and arm recording (gives 1 quick LED flash).
+  - **When connected**: press `D0` to toggle **recording/streaming ON ↔ PAUSED**.
 
 ## Status LED Legend (`led0` + external `D1`)
 
 | LED Pattern | State | Description |
 |---|---|---|
-| **OFF** | Advertising / Idle / Paused | Waiting for connection, connected idle, or paused via `D0` button |
+| **OFF** | Sleeping / Advertising / Idle / Paused | Idle or paused (1 quick 120 ms flash on `D0` wake/pause press) |
 | **Blinking** (150 ms ON, 350 ms OFF) | Recording / Streaming | Connected, subscribed, and actively streaming Opus audio frames |

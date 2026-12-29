@@ -10,5 +10,6 @@ enum led_status_mode {
 
 int led_status_init(void);
 void led_status_set(enum led_status_mode mode);
+void led_status_flash(void);
 
 #endif /* LED_STATUS_H */

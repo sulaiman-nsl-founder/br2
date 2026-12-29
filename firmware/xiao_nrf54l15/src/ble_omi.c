@@ -45,6 +45,7 @@ static ble_omi_state_cb_t state_callback;
 static struct bt_gatt_exchange_params mtu_exchange_params;
 static uint8_t link_update_step;
 static atomic_t adv_retry_count = ATOMIC_INIT(0);
+static atomic_t adv_enabled = ATOMIC_INIT(1);
 
 static void adv_start_work_handler(struct k_work *work);
 static void link_update_work_handler(struct k_work *work);
@@ -128,7 +129,7 @@ static void adv_start_work_handler(struct k_work *work)
 {
 	ARG_UNUSED(work);
 
-	if (ble_omi_is_connected()) {
+	if (ble_omi_is_connected() || atomic_get(&adv_enabled) == 0) {
 		return;
 	}
 
@@ -297,8 +298,10 @@ static void on_disconnected(struct bt_conn *conn, uint8_t reason)
 
 	atomic_set(&subscribed, 0);
 	notify_state_change();
-	atomic_set(&adv_retry_count, 0);
-	k_work_reschedule(&adv_start_work, K_NO_WAIT);
+	if (atomic_get(&adv_enabled) != 0) {
+		atomic_set(&adv_retry_count, 0);
+		k_work_reschedule(&adv_start_work, K_NO_WAIT);
+	}
 }
 
 static bool on_le_param_req(struct bt_conn *conn, struct bt_le_conn_param *param)
@@ -366,9 +369,34 @@ int ble_omi_init(ble_omi_state_cb_t state_cb)
 		return err;
 	}
 
+	atomic_set(&adv_enabled, 1);
 	atomic_set(&adv_retry_count, 0);
 	k_work_reschedule(&adv_start_work, K_NO_WAIT);
 	return 0;
+}
+
+int ble_omi_start_advertising(void)
+{
+	atomic_set(&adv_enabled, 1);
+	if (ble_omi_is_connected()) {
+		return 0;
+	}
+	atomic_set(&adv_retry_count, 0);
+	k_work_reschedule(&adv_start_work, K_NO_WAIT);
+	return 0;
+}
+
+int ble_omi_stop_advertising(void)
+{
+	atomic_set(&adv_enabled, 0);
+	k_work_cancel_delayable(&adv_start_work);
+	int err = bt_le_adv_stop();
+	if (err == 0) {
+		LOG_INF("BLE advertising stopped (low-power sleep)");
+	} else if (err != -EALREADY) {
+		LOG_DBG("bt_le_adv_stop returned %d", err);
+	}
+	return err;
 }
 
 int ble_omi_send_opus(const uint8_t *data, size_t len)
@@ -451,4 +479,9 @@ bool ble_omi_is_connected(void)
 bool ble_omi_is_streaming(void)
 {
 	return ble_omi_is_connected() && (atomic_get(&subscribed) != 0);
+}
+
+bool ble_omi_is_advertising(void)
+{
+	return !ble_omi_is_connected() && (atomic_get(&adv_enabled) != 0);
 }
