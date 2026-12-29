@@ -48,7 +48,5 @@ Use the workspace Python virtual environment's `pyocd.exe` (`E:\note-taker-tools
 
 | LED Pattern | State | Description |
 |---|---|---|
-| **Slow blink** (100 ms ON, 900 ms OFF) | Advertising | BLE advertising active, waiting for Omi app connection |
-| **Solid ON** | Connected Idle | Connected to host, Audio Data CCC notifications not yet subscribed |
-| **Fast pulse** (50 ms ON, 200 ms OFF) | Streaming | Connected, subscribed, and actively streaming Opus audio frames |
-| **Double blink** (80 ON / 120 OFF / 80 ON / 720 OFF) | Paused | Recording/streaming paused via external button on `D0` |
+| **OFF** | Advertising / Idle / Paused | Waiting for connection, connected idle, or paused via `D0` button |
+| **Blinking** (150 ms ON, 350 ms OFF) | Recording / Streaming | Connected, subscribed, and actively streaming Opus audio frames |

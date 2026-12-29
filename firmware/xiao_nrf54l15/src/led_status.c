@@ -10,15 +10,9 @@
 
 LOG_MODULE_REGISTER(led_status, CONFIG_LOG_DEFAULT_LEVEL);
 
-#define LED_ADV_ON_MS 100
-#define LED_ADV_OFF_MS 900
-#define LED_STREAM_ON_MS 50
-#define LED_STREAM_OFF_MS 200
-/* Double-blink pattern while paused by external button on D0 */
-#define LED_PAUSE_ON1_MS 80
-#define LED_PAUSE_OFF1_MS 120
-#define LED_PAUSE_ON2_MS 80
-#define LED_PAUSE_OFF2_MS 720
+/* Crisp blink ONLY while actively recording/streaming; OFF when advertising, idle, or paused. */
+#define LED_STREAM_ON_MS 150
+#define LED_STREAM_OFF_MS 350
 
 BUILD_ASSERT(DT_NODE_HAS_STATUS(DT_ALIAS(led0), okay), "led0 devicetree alias is missing or disabled");
 BUILD_ASSERT(DT_NODE_HAS_STATUS(DT_ALIAS(ext_led0), okay), "ext-led0 devicetree alias is missing or disabled");
@@ -30,7 +24,6 @@ static bool ext_led_ready;
 static struct k_spinlock led_lock;
 static enum led_status_mode current_mode = LED_STATUS_ADVERTISING;
 static bool led_on;
-static uint8_t pause_step;
 static atomic_t initialized = ATOMIC_INIT(0);
 
 static void led_work_handler(struct k_work *work);
@@ -50,45 +43,21 @@ static void led_work_handler(struct k_work *work)
 	ARG_UNUSED(work);
 
 	enum led_status_mode mode;
-	bool next_on;
+	bool next_on = false;
 	int32_t next_delay_ms = -1;
 
 	k_spinlock_key_t key = k_spin_lock(&led_lock);
 	mode = current_mode;
-	if (mode == LED_STATUS_CONNECTED_IDLE) {
-		led_on = true;
-		next_on = true;
-	} else if (mode == LED_STATUS_STREAMING) {
+	if (mode == LED_STATUS_STREAMING) {
 		led_on = !led_on;
 		next_on = led_on;
 		next_delay_ms = next_on ? LED_STREAM_ON_MS : LED_STREAM_OFF_MS;
-	} else if (mode == LED_STATUS_PAUSED) {
-		switch (pause_step) {
-		case 0:
-			next_on = true;
-			next_delay_ms = LED_PAUSE_ON1_MS;
-			break;
-		case 1:
-			next_on = false;
-			next_delay_ms = LED_PAUSE_OFF1_MS;
-			break;
-		case 2:
-			next_on = true;
-			next_delay_ms = LED_PAUSE_ON2_MS;
-			break;
-		default:
-			next_on = false;
-			next_delay_ms = LED_PAUSE_OFF2_MS;
-			break;
-		}
-		led_on = next_on;
-		pause_step = (pause_step + 1U) & 0x03U;
 	} else {
-		led_on = !led_on;
-		next_on = led_on;
-		next_delay_ms = next_on ? LED_ADV_ON_MS : LED_ADV_OFF_MS;
+		/* Advertising, Connected Idle, and Paused -> LED OFF */
+		led_on = false;
+		next_on = false;
 	}
-	k_spin_unlock(&led_lock, key);
+	k_spinlock_unlock(&led_lock, key);
 
 	set_all_leds(next_on);
 
@@ -120,14 +89,14 @@ int led_status_init(void)
 			return err;
 		}
 		ext_led_ready = true;
-		LOG_INF("External LED initialized on D1 (P1.%02u)", ext_led0.pin);
+		LOG_INF("External LED initialized on D1 (P1.%02u) [blink=recording, off=idle/paused]",
+			ext_led0.pin);
 	}
 
 	k_spinlock_key_t key = k_spin_lock(&led_lock);
 	current_mode = LED_STATUS_ADVERTISING;
 	led_on = false;
-	pause_step = 0;
-	k_spin_unlock(&led_lock, key);
+	k_spinlock_unlock(&led_lock, key);
 
 	atomic_set(&initialized, 1);
 	k_work_reschedule(&led_work, K_NO_WAIT);
@@ -145,11 +114,10 @@ void led_status_set(enum led_status_mode mode)
 	current_mode = mode;
 	if (changed) {
 		led_on = false;
-		pause_step = 0;
 	}
-	k_spin_unlock(&led_lock, key);
+	k_spinlock_unlock(&led_lock, key);
 
-	if (changed || mode == LED_STATUS_CONNECTED_IDLE) {
+	if (changed || mode != LED_STATUS_STREAMING) {
 		k_work_reschedule(&led_work, K_NO_WAIT);
 	}
 }
