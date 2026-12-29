@@ -64,7 +64,7 @@ static void led_work_handler(struct k_work *work)
 		led_on = false;
 		next_on = false;
 	}
-	k_spinlock_unlock(&led_lock, key);
+	k_spin_unlock(&led_lock, key);
 
 	set_all_leds(next_on);
 
@@ -103,7 +103,7 @@ int led_status_init(void)
 	k_spinlock_key_t key = k_spin_lock(&led_lock);
 	current_mode = LED_STATUS_ADVERTISING;
 	led_on = false;
-	k_spinlock_unlock(&led_lock, key);
+	k_spin_unlock(&led_lock, key);
 
 	atomic_set(&initialized, 1);
 	k_work_reschedule(&led_work, K_NO_WAIT);
@@ -122,7 +122,7 @@ void led_status_set(enum led_status_mode mode)
 	if (changed) {
 		led_on = false;
 	}
-	k_spinlock_unlock(&led_lock, key);
+	k_spin_unlock(&led_lock, key);
 
 	if (changed || mode != LED_STATUS_STREAMING) {
 		k_work_reschedule(&led_work, K_NO_WAIT);
