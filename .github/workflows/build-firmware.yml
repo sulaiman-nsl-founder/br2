@@ -41,6 +41,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Ensure Opus 1.2.1 source is present
+        run: |
+          if [ ! -d omi/firmware/omi/src/lib/core/lib/opus-1.2.1 ]; then
+            echo "Opus directory not in repo yet; sparse-fetching from BasedHardware/omi@1544849a"
+            git clone --depth 1 --filter=blob:none --sparse https://github.com/BasedHardware/omi.git /tmp/omi-opus
+            git -C /tmp/omi-opus sparse-checkout set omi/firmware/omi/src/lib/core/lib/opus-1.2.1
+            mkdir -p omi/firmware/omi/src/lib/core/lib
+            cp -r /tmp/omi-opus/omi/firmware/omi/src/lib/core/lib/opus-1.2.1 omi/firmware/omi/src/lib/core/lib/
+            rm -rf /tmp/omi-opus
+          fi
+
       - name: Probe NCS SDK inside toolchain container
         id: probe
         run: |
